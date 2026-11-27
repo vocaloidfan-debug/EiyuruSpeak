@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EiyuruSpeak — Çok Dilli Metin Seslendirme Stüdyosu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Inter, Noto Sans Arabic, Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+
+    <script>
+        // Configure Tailwind CSS with dark mode and vibrant pink (#ff2a85) brand palette
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'Noto Sans Arabic', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff0f7',
+                            100: '#ffe3f0',
+                            200: '#ffc6e2',
+                            300: '#ff98ca',
+                            400: '#ff59a7',
+                            500: '#ff2a85',
+                            600: '#e6106a',
+                            700: '#c70653',
+                            800: '#a40845',
+                            900: '#880c3d',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Custom slider track and thumb styled with #ff2a85 pink */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(148, 163, 184, 0.25);
+        }
+
+        .dark input[type="range"]::-webkit-slider-runnable-track {
+            background: rgba(51, 65, 85, 0.75);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 9999px;
+            background: #ff2a85;
+            margin-top: -6px;
+            box-shadow: 0 0 12px rgba(255, 42, 133, 0.65);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #ff59a7;
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(51, 65, 85, 0.75);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            height: 18px;
+            width: 18px;
+            border: none;
+            border-radius: 9999px;
+            background: #ff2a85;
+            box-shadow: 0 0 12px rgba(255, 42, 133, 0.65);
+        }
+
+        /* Subtle dark scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 42, 133, 0.5);
+        }
+
+        /* Animated audio visualizer bar */
+        .wave-bar {
+            transition: height 0.12s ease-out, opacity 0.2s ease;
+        }
+
+        /* Glassmorphism panel */
+        .glass-panel {
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white antialiased">
+    <!-- Ambient Pink Glows -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+        <div class="absolute -top-40 -left-36 w-96 h-96 rounded-full bg-brand-500/20 blur-3xl"></div>
+        <div class="absolute top-1/3 -right-36 w-96 h-96 rounded-full bg-pink-600/15 blur-3xl"></div>
+        <div class="absolute -bottom-40 left-1/3 w-96 h-96 rounded-full bg-fuchsia-600/10 blur-3xl"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-20 sticky top-0 border-b border-slate-800/80 bg-slate-950/80 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-gradient-to-br from-brand-500 via-pink-500 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-brand-500/30 text-white">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 10v3" />
+                        <path d="M6 6v11" />
+                        <path d="M10 3v18" />
+                        <path d="M14 8v7" />
+                        <path d="M18 5v13" />
+                        <path d="M22 10v3" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-brand-400 via-brand-500 to-pink-300 bg-clip-text text-transparent truncate">
+                            EiyuruSpeak
+                        </span>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-500/15 text-brand-300 border border-brand-500/30">
+                            TR • EN • JA • AR
+                        </span>
+                    </div>
+                    <p id="headerSubtitle" class="text-xs text-slate-400 truncate">
+                        Çok Dilli Metin Seslendirme &amp; WAV Stüdyosu
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Quick Language Select, Status & Theme Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Quick Language Dropdown -->
+                <div class="hidden md:block">
+                    <label for="quickLangSelect" class="sr-only">Hızlı Dil Seçimi</label>
+                    <select id="quickLangSelect" class="rounded-xl bg-slate-900/90 border border-slate-800 focus:border-brand-500 text-xs font-semibold text-slate-200 px-3 py-2 outline-none transition-colors">
+                        <option value="tr">🇹🇷 Türkçe (TR)</option>
+                        <option value="en">🇺🇸 English (EN)</option>
+                        <option value="ja">🇯🇵 日本語 (JA)</option>
+                        <option value="ar">🇸🇦 العربية (AR)</option>
+                    </select>
+                </div>
+
+                <!-- Engine Status Badge -->
+                <div id="statusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-900/90 border border-slate-800 text-slate-200">
+                    <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="statusText">Hazır</span>
+                </div>
+
+                <!-- Theme Toggle Button -->
+                <button id="themeToggle" type="button" aria-label="Temayı Değiştir" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-brand-500/50 transition-all active:scale-95">
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Container (No alert/confirm used) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
+
+    <!-- Main Workspace -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+            <!-- Left Column: Language Selector, Editor & Playback Controls (8 cols) -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+
+                <!-- 1. Language Selector Cards -->
+                <section aria-label="Dil Seçimi">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 id="langSectionTitle" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                            Dil Seçimi (4 Dil)
+                        </h2>
+                        <span id="activeLangCodeBadge" class="text-xs font-mono px-2.5 py-0.5 rounded-lg bg-brand-500/15 text-brand-300 border border-brand-500/30">
+                            tr-TR
+                        </span>
+                    </div>
+
+                    <div id="languageGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button type="button" data-lang="tr" class="lang-card active group flex flex-col items-start p-3.5 rounded-2xl border-2 border-brand-500 bg-brand-500/15 text-left transition-all duration-200 shadow-md shadow-brand-500/10">
+                            <div class="flex items-center justify-between w-full mb-1.5">
+                                <span class="text-2xl" role="img" aria-label="Türkçe">🇹🇷</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-brand-500 lang-indicator"></span>
+                            </div>
+                            <span class="font-bold text-sm sm:text-base text-white">Türkçe</span>
+                            <span class="text-xs text-pink-200/80">Turkish</span>
+                        </button>
+
+                        <button type="button" data-lang="en" class="lang-card group flex flex-col items-start p-3.5 rounded-2xl border border-slate-800 bg-slate-900/75 hover:border-brand-500/60 text-left transition-all duration-200">
+                            <div class="flex items-center justify-between w-full mb-1.5">
+                                <span class="text-2xl" role="img" aria-label="English">🇺🇸</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-transparent lang-indicator"></span>
+                            </div>
+                            <span class="font-bold text-sm sm:text-base text-white">English</span>
+                            <span class="text-xs text-slate-400">İngilizce</span>
+                        </button>
+
+                        <button type="button" data-lang="ja" class="lang-card group flex flex-col items-start p-3.5 rounded-2xl border border-slate-800 bg-slate-900/75 hover:border-brand-500/60 text-left transition-all duration-200">
+                            <div class="flex items-center justify-between w-full mb-1.5">
+                                <span class="text-2xl" role="img" aria-label="日本語">🇯🇵</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-transparent lang-indicator"></span>
+                            </div>
+                            <span class="font-bold text-sm sm:text-base text-white">日本語</span>
+                            <span class="text-xs text-slate-400">Japonca</span>
+                        </button>
+
+                        <button type="button" data-lang="ar" class="lang-card group flex flex-col items-start p-3.5 rounded-2xl border border-slate-800 bg-slate-900/75 hover:border-brand-500/60 text-left transition-all duration-200">
+                            <div class="flex items-center justify-between w-full mb-1.5">
+                                <span class="text-2xl" role="img" aria-label="العربية">🇸🇦</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-transparent lang-indicator"></span>
+                            </div>
+                            <span class="font-bold text-sm sm:text-base text-white">العربية</span>
+                            <span class="text-xs text-slate-400">Arapça (RTL)</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2. Text Input & Live Word Tracker -->
+                <section class="rounded-3xl bg-slate-900/80 glass-panel border border-slate-800/90 shadow-2xl shadow-black/30 p-5 sm:p-6 flex flex-col gap-4">
+                    <!-- Samples & Actions Toolbar -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span id="samplesLabel" class="text-xs font-medium text-slate-400 mr-1">Örnek Cümleler:</span>
+                            <button type="button" data-sample="tr" class="sample-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-brand-500/20 text-slate-200 hover:text-brand-300 border border-slate-700/70 hover:border-brand-500/40 transition-colors">
+                                🇹🇷 Türkçe
+                            </button>
+                            <button type="button" data-sample="en" class="sample-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-brand-500/20 text-slate-200 hover:text-brand-300 border border-slate-700/70 hover:border-brand-500/40 transition-colors">
+                                🇺🇸 English
+                            </button>
+                            <button type="button" data-sample="ja" class="sample-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-brand-500/20 text-slate-200 hover:text-brand-300 border border-slate-700/70 hover:border-brand-500/40 transition-colors">
+                                🇯🇵 日本語
+                            </button>
+                            <button type="button" data-sample="ar" class="sample-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-brand-500/20 text-slate-200 hover:text-brand-300 border border-slate-700/70 hover:border-brand-500/40 transition-colors">
+                                🇸🇦 العربية
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <button id="copyTextBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <span id="copyBtnText">Kopyala</span>
+                            </button>
+                            <button id="clearTextBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                </svg>
+                                <span id="clearBtnText">Temizle</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Textarea -->
+                    <div>
+                        <label for="textInput" class="sr-only">Seslendirilecek Metin</label>
+                        <textarea
+                            id="textInput"
+                            rows="5"
+                            dir="ltr"
+                            placeholder="Seslendirmek istediğiniz metni buraya yazın..."
+                            class="w-full rounded-2xl bg-slate-950/75 border border-slate-800 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 p-4 text-base sm:text-lg leading-relaxed text-slate-100 placeholder-slate-500 resize-y outline-none transition-all"
+                        >Merhaba! EiyuruSpeak çok dilli metin seslendirme stüdyosuna hoş geldiniz. Türkçe, İngilizce, Japonca ve Arapça metinlerinizi doğal seslerle dinleyip WAV olarak indirebilirsiniz.</textarea>
+                    </div>
+
+                    <!-- Live Word / Progress Tracker -->
+                    <div id="liveTrackerBox" class="hidden rounded-2xl bg-brand-500/10 border border-brand-500/30 p-4">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-300">
+                                <span class="w-2 h-2 rounded-full bg-brand-500 animate-ping"></span>
+                                <span id="liveWordBadge">Kelime: —</span>
+                            </div>
+                            <span id="progressPercent" class="text-xs font-mono font-bold text-brand-300">0%</span>
+                        </div>
+                        <p id="liveTextDisplay" class="text-sm sm:text-base text-slate-200 leading-relaxed break-words"></p>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-3">
+                            <div id="progressBar" class="h-full bg-gradient-to-r from-brand-500 to-pink-400 transition-all duration-150" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Meta Footer -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                        <div class="flex items-center gap-2.5">
+                            <span id="directionBadge" class="px-2.5 py-0.5 rounded-md bg-slate-800/90 text-slate-300 font-medium">
+                                Yön: Soldan Sağa (LTR)
+                            </span>
+                            <span id="wordCountBadge">0 kelime</span>
+                        </div>
+                        <div class="font-mono">
+                            <span id="charCount" class="font-semibold text-slate-200">0</span> <span id="charLabel">karakter</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Playback Controls & Animated Audio Visualizer -->
+                <section class="rounded-3xl bg-slate-900/80 glass-panel border border-slate-800/90 shadow-2xl shadow-black/30 p-5 sm:p-6">
+                    <div class="flex flex-col xl:flex-row items-center justify-between gap-5">
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap items-center gap-2.5 w-full xl:w-auto justify-center xl:justify-start">
+                            <!-- Play / Oku -->
+                            <button id="playBtn" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-brand-500 to-pink-600 hover:from-brand-400 hover:to-pink-500 shadow-lg shadow-brand-500/30 active:scale-95 transition-all">
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                                <span id="playBtnText">Oku</span>
+                            </button>
+
+                            <!-- Pause / Resume -->
+                            <button id="pauseBtn" type="button" disabled class="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                                    <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                                </svg>
+                                <span id="pauseBtnText">Duraklat</span>
+                            </button>
+
+                            <!-- Stop -->
+                            <button id="stopBtn" type="button" disabled class="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl font-semibold bg-rose-500/10 text-rose-300 border border-rose-500/30 hover:bg-rose-500/20 disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all">
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                    <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+                                </svg>
+                                <span id="stopBtnText">Durdur</span>
+                            </button>
+
+                            <!-- Download WAV -->
+                            <button id="downloadBtn" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl font-bold text-brand-200 bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 active:scale-95 transition-all">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" x2="12" y1="15" y2="3"></line>
+                                </svg>
+                                <span id="downloadBtnText">Sesi İndir</span>
+                            </button>
+                        </div>
+
+                        <!-- Animated Audio Visualizer Bars -->
+                        <div id="waveformContainer" aria-hidden="true" class="w-full xl:w-64 h-14 rounded-2xl bg-slate-950/80 border border-slate-800 px-4 flex items-center justify-between gap-1 overflow-hidden"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Voice Profile, Controls & History (4 cols) -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+
+                <!-- 4. Voice Gender Profile & Parameters -->
+                <section class="rounded-3xl bg-slate-900/80 glass-panel border border-slate-800/90 shadow-2xl shadow-black/30 p-5 sm:p-6 flex flex-col gap-5">
+                    <div class="flex items-center justify-between">
+                        <h2 id="voiceSettingsTitle" class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                            Ses ve Ton Ayarları
+                        </h2>
+                        <button id="resetParamsBtn" type="button" class="text-xs font-medium text-brand-400 hover:text-brand-300 hover:underline">
+                            Sıfırla
+                        </button>
+                    </div>
+
+                    <!-- Voice Gender Profile Selector -->
+                    <div class="flex flex-col gap-2">
+                        <span id="genderLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            Ses Profili
+                        </span>
+                        <div id="genderPresetGrid" class="grid grid-cols-2 gap-2.5">
+                            <button type="button" data-gender="female" class="gender-btn active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-brand-500 bg-brand-500/20 text-white font-bold text-xs sm:text-sm transition-all">
+                                <span>♀</span>
+                                <span id="femaleBtnLabel">Kadın Sesi (Kore)</span>
+                            </button>
+                            <button type="button" data-gender="male" class="gender-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-950/70 text-slate-300 hover:border-brand-500/60 font-bold text-xs sm:text-sm transition-all">
+                                <span>♂</span>
+                                <span id="maleBtnLabel">Erkek Sesi (Fernin)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Browser Voice Selector -->
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label id="voiceSelectLabel" for="voiceSelect" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                Tarayıcı Sesleri
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer select-none">
+                                <input id="showAllVoicesToggle" type="checkbox" class="rounded border-slate-700 bg-slate-900 text-brand-500 focus:ring-brand-500" />
+                                <span id="showAllVoicesLabel">Tümü</span>
+                            </label>
+                        </div>
+                        <select id="voiceSelect" class="w-full rounded-xl bg-slate-950/80 border border-slate-800 focus:border-brand-500 px-3.5 py-2.5 text-sm font-medium text-slate-100 outline-none transition-all">
+                            <option value="">Otomatik Ses Profili</option>
+                        </select>
+                        <p id="engineInfoText" class="text-[11px] text-slate-400 leading-relaxed">
+                            Gemini TTS mevcutsa önce kullanılır; erişilemezse Web Speech API ve yerel WAV sentezleyici otomatik devreye girer.
+                        </p>
+                    </div>
+
+                    <!-- Rate, Pitch, Volume Sliders -->
+                    <div class="flex flex-col gap-4 pt-1">
+                        <!-- Rate -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-sm">
+                                <label id="rateLabel" for="rateSlider" class="font-medium text-slate-300">Hız (Rate)</label>
+                                <span id="rateValue" class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-brand-500/20 text-brand-300">1.0x</span>
+                            </div>
+                            <input id="rateSlider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full" />
+                        </div>
+
+                        <!-- Pitch -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-sm">
+                                <label id="pitchLabel" for="pitchSlider" class="font-medium text-slate-300">Ton (Pitch)</label>
+                                <span id="pitchValue" class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-pink-500/20 text-pink-300">1.00</span>
+                            </div>
+                            <input id="pitchSlider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="w-full" />
+                        </div>
+
+                        <!-- Volume -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between text-sm">
+                                <label id="volumeLabel" for="volumeSlider" class="font-medium text-slate-300">Ses Seviyesi</label>
+                                <span id="volumeValue" class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300">100%</span>
+                            </div>
+                            <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="1" class="w-full" />
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. History Panel -->
+                <section class="rounded-3xl bg-slate-900/80 glass-panel border border-slate-800/90 shadow-2xl shadow-black/30 p-5 sm:p-6 flex flex-col gap-4 flex-1 max-h-[420px]">
+                    <div class="flex items-center justify-between">
+                        <h2 id="historyTitle" class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                            Geçmiş
+                            <span id="historyCountBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+                        </h2>
+                        <button id="clearHistoryBtn" type="button" class="text-xs font-medium text-rose-400 hover:text-rose-300 hidden">
+                            Temizle
+                        </button>
+                    </div>
+
+                    <div id="historyList" class="flex-1 overflow-y-auto pr-1 flex flex-col gap-2.5">
+                        <div id="emptyHistoryState" class="py-8 text-center flex flex-col items-center justify-center text-slate-500">
+                            <p id="emptyHistoryText" class="text-xs font-medium">Henüz kayıtlı seslendirme yok.</p>
+                            <p id="emptyHistorySubtext" class="text-[11px] mt-1">Oynatılan metinler burada listelenir.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-400">
+        <p>EiyuruSpeak &bull; Türkçe, English, 日本語, العربية &bull; Web Speech &amp; WAV Studio</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Language definitions, samples, RTL direction, and localized UI strings
+            const LANGUAGES = {
+                tr: {
+                    code: 'tr-TR',
+                    prefixes: ['tr'],
+                    name: 'Türkçe',
+                    flag: '🇹🇷',
+                    dir: 'ltr',
+                    sample: 'Merhaba! EiyuruSpeak çok dilli metin seslendirme stüdyosuna hoş geldiniz. Türkçe, İngilizce, Japonca ve Arapça metinlerinizi doğal seslerle dinleyip WAV olarak indirebilirsiniz.',
+                    ui: {
+                        subtitle: 'Çok Dilli Metin Seslendirme & WAV Stüdyosu',
+                        langSection: 'Dil Seçimi (4 Dil)',
+                        samplesLabel: 'Örnek Cümleler:',
+                        copy: 'Kopyala',
+                        clear: 'Temizle',
+                        placeholder: 'Seslendirmek istediğiniz metni buraya yazın...',
+                        wordPrefix: 'Kelime',
+                        ltr: 'Yön: Soldan Sağa (LTR)',
+                        rtl: 'Yön: Sağdan Sola (RTL)',
+                        wordsSuffix: 'kelime',
+                        charsSuffix: 'karakter',
+                        play: 'Oku',
+                        pause: 'Duraklat',
+                        resume: 'Devam Et',
+                        stop: 'Durdur',
+                        download: 'Sesi İndir',
+                        voiceSettings: 'Ses ve Ton Ayarları',
+                        reset: 'Sıfırla',
+                        genderLabel: 'Ses Profili',
+                        female: 'Kadın Sesi (Kore)',
+                        male: 'Erkek Sesi (Fernin)',
+                        voiceSelectLabel: 'Tarayıcı Sesleri',
+                        showAll: 'Tümü',
+                        engineInfo: 'Gemini TTS mevcutsa önce kullanılır; erişilemezse Web Speech API ve yerel WAV sentezleyici otomatik devreye girer.',
+                        rate: 'Hız (Rate)',
+                        pitch: 'Ton (Pitch)',
+                        volume: 'Ses Seviyesi',
+                        history: 'Geçmiş',
+                        clearHistory: 'Temizle',
+                        emptyHistory: 'Henüz kayıtlı seslendirme yok.',
+                        emptyHistorySub: 'Oynatılan metinler burada listelenir.',
+                        statusReady: 'Hazır',
+                        statusLoading: 'Hazırlanıyor...',
+                        statusSpeaking: 'Okunuyor...',
+                        statusPaused: 'Duraklatıldı',
+                        replay: 'Tekrar Çal',
+                        load: 'Yükle',
+                        dlItem: 'WAV İndir'
+                    }
+                },
+                en: {
+                    code: 'en-US',
+                    prefixes: ['en'],
+                    name: 'English',
+                    flag: '🇺🇸',
+                    dir: 'ltr',
+                    sample: 'Welcome to EiyuruSpeak! Convert your text into speech across English, Turkish, Japanese, and Arabic with instant playback and WAV audio downloads.',
+                    ui: {
+                        subtitle: 'Multilingual Text-to-Speech & WAV Studio',
+                        langSection: 'Language Selection (4 Languages)',
+                        samplesLabel: 'Sample Sentences:',
+                        copy: 'Copy',
+                        clear: 'Clear',
+                        placeholder: 'Type or paste the text you want to speak...',
+                        wordPrefix: 'Word',
+                        ltr: 'Direction: Left-to-Right (LTR)',
+                        rtl: 'Direction: Right-to-Left (RTL)',
+                        wordsSuffix: 'words',
+                        charsSuffix: 'chars',
+                        play: 'Play',
+                        pause: 'Pause',
+                        resume: 'Resume',
+                        stop: 'Stop',
+                        download: 'Download WAV',
+                        voiceSettings: 'Voice & Tone Controls',
+                        reset: 'Reset',
+                        genderLabel: 'Voice Profile',
+                        female: 'Female Voice (Kore)',
+                        male: 'Male Voice (Fernin)',
+                        voiceSelectLabel: 'Browser Voices',
+                        showAll: 'All',
+                        engineInfo: 'Uses Gemini TTS when available; seamlessly falls back to Web Speech API and local WAV synthesis if unavailable.',
+                        rate: 'Speed (Rate)',
+                        pitch: 'Pitch',
+                        volume: 'Volume',
+                        history: 'History',
+                        clearHistory: 'Clear',
+                        emptyHistory: 'No speech history yet.',
+                        emptyHistorySub: 'Played items will appear here.',
+                        statusReady: 'Ready',
+                        statusLoading: 'Preparing...',
+                        statusSpeaking: 'Speaking...',
+                        statusPaused: 'Paused',
+                        replay: 'Replay',
+                        load: 'Load',
+                        dlItem: 'WAV'
+                    }
+                },
+                ja: {
+                    code: 'ja-JP',
+                    prefixes: ['ja'],
+                    name: '日本語',
+                    flag: '🇯🇵',
+                    dir: 'ltr',
+                    sample: 'EiyuruSpeakへようこそ！日本語、英語、トルコ語、アラビア語のテキストを音声再生し、WAVファイルとしてダウンロードできます。',
+                    ui: {
+                        subtitle: '多言語テキスト読み上げ＆WAVスタジオ',
+                        langSection: '言語選択（4言語）',
+                        samplesLabel: '例文：',
+                        copy: 'コピー',
+                        clear: 'クリア',
+                        placeholder: '読み上げたいテキストを入力してください...',
+                        wordPrefix: '単語',
+                        ltr: '方向：左から右（LTR）',
+                        rtl: '方向：右から左（RTL）',
+                        wordsSuffix: '語',
+                        charsSuffix: '文字',
+                        play: '再生',
+                        pause: '一時停止',
+                        resume: '再開',
+                        stop: '停止',
+                        download: 'WAV保存',
+                        voiceSettings: '音声・トーン設定',
+                        reset: 'リセット',
+                        genderLabel: '音声プロフィール',
+                        female: '女性音声（Kore）',
+                        male: '男性音声（Fernin）',
+                        voiceSelectLabel: 'ブラウザ音声',
+                        showAll: 'すべて',
+                        engineInfo: 'Gemini TTSが利用可能な場合は優先使用し、利用できない場合はWeb Speech APIとローカルWAV合成に自動フォールバックします。',
+                        rate: '速度（Rate）',
+                        pitch: '音程（Pitch）',
+                        volume: '音量',
+                        history: '履歴',
+                        clearHistory: '削除',
+                        emptyHistory: '読み上げ履歴はまだありません。',
+                        emptyHistorySub: '再生したテキストがここに表示されます。',
+                        statusReady: '待機中',
+                        statusLoading: '準備中...',
+                        statusSpeaking: '読み上げ中...',
+                        statusPaused: '一時停止中',
+                        replay: '再再生',
+                        load: '読込',
+                        dlItem: 'WAV'
+                    }
+                },
+                ar: {
+                    code: 'ar-SA',
+                    prefixes: ['ar'],
+                    name: 'العربية',
+                    flag: '🇸🇦',
+                    dir: 'rtl',
+                    sample: 'مرحباً بكم في EiyuruSpeak! استوديو تحويل النص إلى كلام متعدد اللغات للاستماع إلى النصوص العربية والإنجليزية والتركية واليابانية وتنزيلها بصيغة WAV.',
+                    ui: {
+                        subtitle: 'استوديو تحويل النص إلى كلام وتنزيل WAV متعدد اللغات',
+                        langSection: 'اختيار اللغة (4 لغات)',
+                        samplesLabel: 'جمل تجريبية:',
+                        copy: 'نسخ',
+                        clear: 'مسح',
+                        placeholder: 'اكتب النص الذي تريد تحويله إلى كلام هنا...',
+                        wordPrefix: 'الكلمة',
+                        ltr: 'الاتجاه: من اليسار إلى اليمين (LTR)',
+                        rtl: 'الاتجاه: من اليمين إلى اليسار (RTL)',
+                        wordsSuffix: 'كلمات',
+                        charsSuffix: 'حرف',
+                        play: 'تشغيل',
+                        pause: 'إيقاف مؤقت',
+                        resume: 'استئناف',
+                        stop: 'إيقاف',
+                        download: 'تنزيل WAV',
+                        voiceSettings: 'إعدادات الصوت والنبرة',
+                        reset: 'إعادة ضبط',
+                        genderLabel: 'ملف الصوت',
+                        female: 'صوت نسائي (Kore)',
+                        male: 'صوت رجالي (Fernin)',
+                        voiceSelectLabel: 'أصوات المتصفح',
+                        showAll: 'الكل',
+                        engineInfo: 'يستخدم Gemini TTS عند توفره، وينتقل تلقائياً إلى Web Speech API وتوليد WAV المحلي عند تعذر الوصول.',
+                        rate: 'السرعة (Rate)',
+                        pitch: 'الطبقة (Pitch)',
+                        volume: 'مستوى الصوت',
+                        history: 'السجل',
+                        clearHistory: 'مسح',
+                        emptyHistory: 'لا يوجد سجل صوتي حتى الآن.',
+                        emptyHistorySub: 'ستظهر النصوص المشغلة هنا.',
+                        statusReady: 'جاهز',
+                        statusLoading: 'جارٍ التحضير...',
+                        statusSpeaking: 'جارٍ القراءة...',
+                        statusPaused: 'متوقف مؤقتاً',
+                        replay: 'إعادة',
+                        load: 'تحميل',
+                        dlItem: 'WAV'
+                    }
+                }
+            };
+
+            // Application State
+            let currentLang = 'tr';
+            let currentGender = 'female'; // 'female' | 'male'
+            let currentEngineMode = 'idle'; // 'idle' | 'loading' | 'speaking' | 'paused'
+            let speechBackend = 'none'; // 'none' | 'audio' | 'speech'
+            let availableVoices = [];
+            let activeAudio = null;
+            let activeAudioUrl = null;
+            let waveTimer = null;
+            let synthProgressTimer = null;
+            let isBusy = false;
+            const wavCache = new Map();
+            let historyItems = [];
+
+            try {
+                historyItems = JSON.parse(localStorage.getItem('eiyuruspeak_history_v2') || '[]');
+                if (!Array.isArray(historyItems)) historyItems = [];
+            } catch (_err) {
+                historyItems = [];
+            }
+
+            // DOM References
+            const themeToggle = document.getElementById('themeToggle');
+            const quickLangSelect = document.getElementById('quickLangSelect');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const headerSubtitle = document.getElementById('headerSubtitle');
+            const langSectionTitle = document.getElementById('langSectionTitle');
+            const activeLangCodeBadge = document.getElementById('activeLangCodeBadge');
+            const langCards = document.querySelectorAll('.lang-card');
+            const samplesLabel = document.getElementById('samplesLabel');
+            const sampleBtns = document.querySelectorAll('.sample-btn');
+            const copyTextBtn = document.getElementById('copyTextBtn');
+            const copyBtnText = document.getElementById('copyBtnText');
+            const clearTextBtn = document.getElementById('clearTextBtn');
+            const clearBtnText = document.getElementById('clearBtnText');
+            const textInput = document.getElementById('textInput');
+            const liveTrackerBox = document.getElementById('liveTrackerBox');
+            const liveWordBadge = document.getElementById('liveWordBadge');
+            const progressPercent = document.getElementById('progressPercent');
+            const progressBar = document.getElementById('progressBar');
+            const liveTextDisplay = document.getElementById('liveTextDisplay');
+            const directionBadge = document.getElementById('directionBadge');
+            const wordCountBadge = document.getElementById('wordCountBadge');
+            const charCount = document.getElementById('charCount');
+            const charLabel = document.getElementById('charLabel');
+            const playBtn = document.getElementById('playBtn');
+            const playBtnText = document.getElementById('playBtnText');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const pauseBtnText = document.getElementById('pauseBtnText');
+            const stopBtn = document.getElementById('stopBtn');
+            const stopBtnText = document.getElementById('stopBtnText');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const downloadBtnText = document.getElementById('downloadBtnText');
+            const waveformContainer = document.getElementById('waveformContainer');
+            const voiceSettingsTitle = document.getElementById('voiceSettingsTitle');
+            const resetParamsBtn = document.getElementById('resetParamsBtn');
+            const genderLabel = document.getElementById('genderLabel');
+            const genderBtns = document.querySelectorAll('.gender-btn');
+            const femaleBtnLabel = document.getElementById('femaleBtnLabel');
+            const maleBtnLabel = document.getElementById('maleBtnLabel');
+            const voiceSelectLabel = document.getElementById('voiceSelectLabel');
+            const showAllVoicesToggle = document.getElementById('showAllVoicesToggle');
+            const showAllVoicesLabel = document.getElementById('showAllVoicesLabel');
+            const voiceSelect = document.getElementById('voiceSelect');
+            const engineInfoText = document.getElementById('engineInfoText');
+            const rateLabel = document.getElementById('rateLabel');
+            const rateSlider = document.getElementById('rateSlider');
+            const rateValue = document.getElementById('rateValue');
+            const pitchLabel = document.getElementById('pitchLabel');
+            const pitchSlider = document.getElementById('pitchSlider');
+            const pitchValue = document.getElementById('pitchValue');
+            const volumeLabel = document.getElementById('volumeLabel');
+            const volumeSlider = document.getElementById('volumeSlider');
+            const volumeValue = document.getElementById('volumeValue');
+            const historyTitle = document.getElementById('historyTitle');
+            const historyCountBadge = document.getElementById('historyCountBadge');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const historyList = document.getElementById('historyList');
+            const emptyHistoryState = document.getElementById('emptyHistoryState');
+            const emptyHistoryText = document.getElementById('emptyHistoryText');
+            const emptyHistorySubtext = document.getElementById('emptyHistorySubtext');
+            const toastContainer = document.getElementById('toastContainer');
+
+            const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+
+            // Build animated waveform bars
+            const BAR_COUNT = 28;
+            for (let i = 0; i < BAR_COUNT; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'wave-bar w-1.5 rounded-full bg-gradient-to-t from-brand-500 to-pink-300';
+                bar.style.height = '18%';
+                bar.style.opacity = '0.55';
+                waveformContainer.appendChild(bar);
+            }
+            const waveBars = Array.from(waveformContainer.querySelectorAll('.wave-bar'));
+
+            function setWaveformActive(active) {
+                if (waveTimer) {
+                    clearInterval(waveTimer);
+                    waveTimer = null;
+                }
+                if (!active) {
+                    waveBars.forEach((bar) => {
+                        bar.style.height = '18%';
+                        bar.style.opacity = '0.55';
+                    });
+                    return;
+                }
+                waveTimer = setInterval(() => {
+                    waveBars.forEach((bar) => {
+                        const height = Math.floor(Math.random() * 78) + 18;
+                        bar.style.height = `${height}%`;
+                        bar.style.opacity = '1';
+                    });
+                }, 125);
+            }
+
+            // Escape HTML for safe rendering
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Toast notifications (replaces alert/confirm)
+            function showToast(message, tone = 'info') {
+                const toneClasses = {
+                    info: 'bg-slate-900 text-slate-100 border-brand-500/50',
+                    success: 'bg-emerald-950 text-emerald-200 border-emerald-500/50',
+                    warning: 'bg-amber-950 text-amber-200 border-amber-500/50',
+                    error: 'bg-rose-950 text-rose-200 border-rose-500/50'
+                };
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${toneClasses[tone] || toneClasses.info}`;
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            }
+
+            // Required status helper function
+            function setStatus(mode, customText = '') {
+                currentEngineMode = mode;
+                const ui = LANGUAGES[currentLang].ui;
+
+                if (mode === 'loading') {
+                    statusDot.className = 'w-2 h-2 rounded-full bg-brand-400 animate-ping';
+                    statusText.textContent = customText || ui.statusLoading;
+                    playBtn.disabled = true;
+                    pauseBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    pauseBtnText.textContent = ui.pause;
+                    setWaveformActive(true);
+                } else if (mode === 'speaking') {
+                    statusDot.className = 'w-2 h-2 rounded-full bg-brand-500 animate-ping';
+                    statusText.textContent = customText || ui.statusSpeaking;
+                    playBtn.disabled = true;
+                    pauseBtn.disabled = false;
+                    stopBtn.disabled = false;
+                    pauseBtnText.textContent = ui.pause;
+                    setWaveformActive(true);
+                } else if (mode === 'paused') {
+                    statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                    statusText.textContent = customText || ui.statusPaused;
+                    playBtn.disabled = true;
+                    pauseBtn.disabled = false;
+                    stopBtn.disabled = false;
+                    pauseBtnText.textContent = ui.resume;
+                    setWaveformActive(false);
+                } else {
+                    statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    statusText.textContent = customText || ui.statusReady;
+                    playBtn.disabled = false;
+                    pauseBtn.disabled = true;
+                    stopBtn.disabled = true;
+                    pauseBtnText.textContent = ui.pause;
+                    setWaveformActive(false);
+                }
+            }
+
+            // Update word/char counts and RTL direction
+            function updateTextMeta() {
+                const text = textInput.value;
+                const ui = LANGUAGES[currentLang].ui;
+                const isRtl = LANGUAGES[currentLang].dir === 'rtl';
+
+                textInput.dir = isRtl ? 'rtl' : 'ltr';
+                liveTextDisplay.dir = isRtl ? 'rtl' : 'ltr';
+                directionBadge.textContent = isRtl ? ui.rtl : ui.ltr;
+
+                const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+                wordCountBadge.textContent = `${words} ${ui.wordsSuffix}`;
+                charCount.textContent = String(text.length);
+                charLabel.textContent = ui.charsSuffix;
+            }
+
+            // Apply UI labels for selected language
+            function applyUiStrings() {
+                const langObj = LANGUAGES[currentLang];
+                const ui = langObj.ui;
+
+                document.documentElement.lang = currentLang;
+                activeLangCodeBadge.textContent = langObj.code;
+                quickLangSelect.value = currentLang;
+
+                headerSubtitle.textContent = ui.subtitle;
+                langSectionTitle.lastChild.textContent = ` ${ui.langSection}`;
+                samplesLabel.textContent = ui.samplesLabel;
+                copyBtnText.textContent = ui.copy;
+                clearBtnText.textContent = ui.clear;
+                textInput.placeholder = ui.placeholder;
+                playBtnText.textContent = ui.play;
+                pauseBtnText.textContent = currentEngineMode === 'paused' ? ui.resume : ui.pause;
+                stopBtnText.textContent = ui.stop;
+                downloadBtnText.textContent = ui.download;
+                voiceSettingsTitle.lastChild.textContent = ` ${ui.voiceSettings}`;
+                resetParamsBtn.textContent = ui.reset;
+                genderLabel.textContent = ui.genderLabel;
+                femaleBtnLabel.textContent = ui.female;
+                maleBtnLabel.textContent = ui.male;
+                voiceSelectLabel.textContent = ui.voiceSelectLabel;
+                showAllVoicesLabel.textContent = ui.showAll;
+                engineInfoText.textContent = ui.engineInfo;
+                rateLabel.textContent = ui.rate;
+                pitchLabel.textContent = ui.pitch;
+                volumeLabel.textContent = ui.volume;
+                historyTitle.childNodes[2].textContent = ` ${ui.history} `;
+                clearHistoryBtn.textContent = ui.clearHistory;
+                emptyHistoryText.textContent = ui.emptyHistory;
+                emptyHistorySubtext.textContent = ui.emptyHistorySub;
+
+                if (currentEngineMode === 'idle') {
+                    statusText.textContent = ui.statusReady;
+                } else if (currentEngineMode === 'speaking') {
+                    statusText.textContent = ui.statusSpeaking;
+                } else if (currentEngineMode === 'paused') {
+                    statusText.textContent = ui.statusPaused;
+                } else if (currentEngineMode === 'loading') {
+                    statusText.textContent = ui.statusLoading;
+                }
+
+                updateTextMeta();
+                renderHistory();
+            }
+
+            // Select language card and refresh voices/UI
+            function selectLanguage(langKey) {
+                if (!LANGUAGES[langKey]) return;
+                currentLang = langKey;
+
+                langCards.forEach((card) => {
+                    const selected = card.dataset.lang === langKey;
+                    const indicator = card.querySelector('.lang-indicator');
+                    if (selected) {
+                        card.className = 'lang-card active group flex flex-col items-start p-3.5 rounded-2xl border-2 border-brand-500 bg-brand-500/15 text-left transition-all duration-200 shadow-md shadow-brand-500/10';
+                        if (indicator) indicator.className = 'w-2.5 h-2.5 rounded-full bg-brand-500 lang-indicator';
+                    } else {
+                        card.className = 'lang-card group flex flex-col items-start p-3.5 rounded-2xl border border-slate-800 bg-slate-900/75 hover:border-brand-500/60 text-left transition-all duration-200';
+                        if (indicator) indicator.className = 'w-2.5 h-2.5 rounded-full bg-transparent lang-indicator';
+                    }
+                });
+
+                applyUiStrings();
+                populateVoices();
+            }
+
+            // Select gender profile ('female' or 'male') and adjust pitch automatically if needed
+            function selectGender(gender) {
+                currentGender = gender;
+                genderBtns.forEach((btn) => {
+                    const selected = btn.dataset.gender === gender;
+                    if (selected) {
+                        btn.className = 'gender-btn active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-brand-500 bg-brand-500/20 text-white font-bold text-xs sm:text-sm transition-all';
+                    } else {
+                        btn.className = 'gender-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-950/70 text-slate-300 hover:border-brand-500/60 font-bold text-xs sm:text-sm transition-all';
+                    }
+                });
+
+                // Adjust pitch subtly if still at default 1.0 so male/female contrast is audible even on single-voice systems
+                const currentPitch = parseFloat(pitchSlider.value);
+                if (Math.abs(currentPitch - 1.0) < 0.01 || Math.abs(currentPitch - 0.82) < 0.01 || Math.abs(currentPitch - 1.15) < 0.01) {
+                    const targetPitch = gender === 'male' ? 0.82 : 1.15;
+                    pitchSlider.value = String(targetPitch);
+                    pitchValue.textContent = targetPitch.toFixed(2);
+                }
+
+                populateVoices();
+            }
+
+            // Populate available browser voices for current language & gender
+            function populateVoices() {
+                if (!synth) {
+                    voiceSelect.innerHTML = '<option value="">Web Speech API (WAV Fallback)</option>';
+                    return;
+                }
+
+                try {
+                    availableVoices = synth.getVoices() || [];
+                } catch (_err) {
+                    availableVoices = [];
+                }
+
+                const prefixes = LANGUAGES[currentLang].prefixes;
+                const showAll = showAllVoicesToggle.checked;
+                const filtered = showAll
+                    ? availableVoices
+                    : availableVoices.filter((v) => prefixes.some((p) => (v.lang || '').toLowerCase().startsWith(p)));
+
+                const listToRender = filtered.length > 0 ? filtered : availableVoices;
+                voiceSelect.innerHTML = '';
+
+                if (listToRender.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = currentGender === 'male' ? 'Erkek Sesi — Fernin (Otomatik)' : 'Kadın Sesi — Kore (Otomatik)';
+                    voiceSelect.appendChild(opt);
+                    return;
+                }
+
+                const maleKeywords = ['male', 'man', 'david', 'daniel', 'arthur', 'jorge', 'diego', 'naoki', 'ichiro', 'taro', 'hamed', 'tariq', 'ali', 'ahmet', 'emre', 'kerem', 'burak'];
+                const femaleKeywords = ['female', 'woman', 'zira', 'samantha', 'victoria', 'karen', 'moira', 'kyoko', 'haruka', 'nanami', 'layla', 'fatima', 'zainab', 'yelda', 'pelin', 'emel'];
+
+                // Rank voices by gender match first
+                const ranked = [...listToRender].sort((a, b) => {
+                    const aName = (a.name || '').toLowerCase();
+                    const bName = (b.name || '').toLowerCase();
+                    const aMatch = currentGender === 'male'
+                        ? maleKeywords.some((k) => aName.includes(k))
+                        : femaleKeywords.some((k) => aName.includes(k));
+                    const bMatch = currentGender === 'male'
+                        ? maleKeywords.some((k) => bName.includes(k))
+                        : femaleKeywords.some((k) => bName.includes(k));
+                    return (bMatch ? 1 : 0) - (aMatch ? 1 : 0);
+                });
+
+                ranked.forEach((v, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = v.name;
+                    opt.textContent = `${v.name} (${v.lang})${idx === 0 ? ' ★' : ''}`;
+                    voiceSelect.appendChild(opt);
+                });
+            }
+
+            // Resolve selected or best-matching SpeechSynthesisVoice
+            function resolveSpeechVoice() {
+                if (!synth || availableVoices.length === 0) return null;
+                const chosenName = voiceSelect.value;
+                if (chosenName) {
+                    const exact = availableVoices.find((v) => v.name === chosenName);
+                    if (exact) return exact;
+                }
+                const prefixes = LANGUAGES[currentLang].prefixes;
+                const langMatches = availableVoices.filter((v) => prefixes.some((p) => (v.lang || '').toLowerCase().startsWith(p)));
+                if (langMatches.length > 0) return langMatches[0];
+                return availableVoices[0] || null;
+            }
+
+            // Update live karaoke word highlight & percentage
+            function updateLiveTracker(fullText, progressRatio, activeWordOverride = '') {
+                const ui = LANGUAGES[currentLang].ui;
+                const clamped = Math.max(0, Math.min(1, progressRatio));
+                const pct = Math.round(clamped * 100);
+
+                liveTrackerBox.classList.remove('hidden');
+                progressBar.style.width = `${pct}%`;
+                progressPercent.textContent = `${pct}%`;
+
+                const tokens = fullText.split(/(\s+)/);
+                const wordTokens = fullText.trim() ? fullText.trim().split(/\s+/) : [];
+                const idx = wordTokens.length > 0
+                    ? Math.min(wordTokens.length - 1, Math.floor(clamped * wordTokens.length))
+                    : 0;
+                const currentWord = activeWordOverride || wordTokens[idx] || '—';
+                liveWordBadge.textContent = `${ui.wordPrefix}: ${currentWord}`;
+
+                const activeTokenIdx = Math.min(tokens.length - 1, Math.floor(clamped * tokens.length));
+                const before = escapeHtml(tokens.slice(0, activeTokenIdx).join(''));
+                const current = escapeHtml(tokens[activeTokenIdx] || '');
+                const after = escapeHtml(tokens.slice(activeTokenIdx + 1).join(''));
+                liveTextDisplay.innerHTML = `<span class="text-slate-400">${before}</span><mark class="bg-brand-500 text-white px-1 rounded font-semibold">${current}</mark><span>${after}</span>`;
+            }
+
+            // Encode 16-bit mono PCM samples into a valid RIFF WAV Blob
+            function encodeSamplesToWavBlob(samples, sampleRate = 22050) {
+                const numSamples = samples.length;
+                const byteRate = sampleRate * 2;
+                const dataSize = numSamples * 2;
+                const buffer = new ArrayBuffer(44 + dataSize);
+                const view = new DataView(buffer);
+
+                const writeAscii = (offset, str) => {
+                    for (let i = 0; i < str.length; i++) {
+                        view.setUint8(offset + i, str.charCodeAt(i));
+                    }
+                };
+
+                writeAscii(0, 'RIFF');
+                view.setUint32(4, 36 + dataSize, true);
+                writeAscii(8, 'WAVE');
+                writeAscii(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true); // PCM
+                view.setUint16(22, 1, true); // Mono
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, byteRate, true);
+                view.setUint16(32, 2, true); // Block align
+                view.setUint16(34, 16, true); // Bits per sample
+                writeAscii(36, 'data');
+                view.setUint32(40, dataSize, true);
+
+                let offset = 44;
+                for (let i = 0; i < numSamples; i++) {
+                    const clamped = Math.max(-1, Math.min(1, samples[i]));
+                    const int16 = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+                    view.setInt16(offset, int16, true);
+                    offset += 2;
+                }
+
+                return new Blob([buffer], { type: 'audio/wav' });
+            }
+
+            // Convert base64 raw PCM (24kHz mono 16-bit) from Gemini TTS to WAV Blob
+            function pcmBase64ToWavBlob(base64Pcm, sampleRate = 24000) {
+                const binary = atob(base64Pcm);
+                const len = binary.length;
+                const samples = new Float32Array(Math.floor(len / 2));
+                const view = new DataView(new ArrayBuffer(len));
+                for (let i = 0; i < len; i++) {
+                    view.setUint8(i, binary.charCodeAt(i));
+                }
+                for (let i = 0; i < samples.length; i++) {
+                    samples[i] = view.getInt16(i * 2, true) / 32768;
+                }
+                return encodeSamplesToWavBlob(samples, sampleRate);
+            }
+
+            // Local deterministic syllable/cadence WAV synthesizer fallback (never fails offline)
+            function synthesizeLocalWavBlob(text, lang, gender, rate, pitch, volume) {
+                const sampleRate = 22050;
+                const safeRate = Math.max(0.5, Math.min(2.0, rate || 1.0));
+                const safePitch = Math.max(0.5, Math.min(2.0, pitch || 1.0));
+                const safeVol = Math.max(0.05, Math.min(1.0, volume ?? 1.0));
+
+                // Estimate duration based on character count and rate (capped for responsive download)
+                const estimatedSec = Math.max(1.2, Math.min(12.0, (text.length / (13 * safeRate))));
+                const totalSamples = Math.floor(sampleRate * estimatedSec);
+                const samples = new Float32Array(totalSamples);
+
+                const langBaseFreq = {
+                    tr: 165,
+                    en: 175,
+                    ja: 190,
+                    ar: 155
+                }[lang] || 170;
+
+                const genderFactor = gender === 'male' ? 0.78 : 1.18;
+                const baseFreq = langBaseFreq * genderFactor * safePitch;
+
+                // Syllable pulse rhythm
+                const syllablesPerSec = 3.6 * safeRate;
+                for (let i = 0; i < totalSamples; i++) {
+                    const t = i / sampleRate;
+                    const sylIndex = Math.floor(t * syllablesPerSec);
+                    const sylPhase = (t * syllablesPerSec) % 1;
+
+                    // Soft envelope per syllable with natural pauses
+                    const charCode = text.charCodeAt(sylIndex % text.length) || 97;
+                    const isPause = (sylIndex % 7 === 6);
+                    const env = isPause ? 0.05 : Math.sin(Math.min(1, sylPhase * 1.25) * Math.PI) * 0.75;
+
+                    // Melodic contour across characters
+                    const pitchMod = 1 + (((charCode % 11) - 5) * 0.022) + Math.sin(t * 2.3) * 0.04;
+                    const f0 = baseFreq * pitchMod;
+
+                    // Rich vocal harmonics (fundamental + 2nd + 3rd) + subtle breath noise
+                    const s1 = Math.sin(2 * Math.PI * f0 * t) * 0.55;
+                    const s2 = Math.sin(2 * Math.PI * f0 * 2 * t) * 0.25;
+                    const s3 = Math.sin(2 * Math.PI * f0 * 3 * t) * 0.1;
+                    const breath = ((Math.random() * 2 - 1) * 0.04);
+
+                    samples[i] = (s1 + s2 + s3 + breath) * env * safeVol * 0.45;
+                }
+
+                return encodeSamplesToWavBlob(samples, sampleRate);
+            }
+
+            // Attempt Gemini TTS if an API key is configured on window; returns Blob or null
+            // Attempt Gemini TTS using gemini-2.5-flash-preview-tts; returns WAV Blob or null
+            async function tryGeminiTts(text, lang, gender) {
+                try {
+                    const apiKey = "";
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+                    // Female maps to 'Kore' and Male ('Fernin') maps to Gemini voice 'Fenrir'
+                    const voiceName = gender === 'male' ? 'Fenrir' : 'Kore';
+                    const langName = LANGUAGES[lang]?.name || 'Turkish';
+                    const prompt = `Read this ${langName} text clearly and naturally:\n\n${text}`;
+
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+                    const res = await fetch(
+                        apiUrl,
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            signal: controller.signal,
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: prompt }] }],
+                                generationConfig: {
+                                    responseModalities: ['AUDIO'],
+                                    speechConfig: {
+                                        voiceConfig: {
+                                            prebuiltVoiceConfig: {
+                                                voiceName
+                                            }
+                                        }
+                                    }
+                                },
+                                model: 'gemini-2.5-flash-preview-tts'
+                            })
+                        }
+                    );
+                    clearTimeout(timeoutId);
+
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    const base64Audio = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                    if (!base64Audio || typeof base64Audio !== 'string') return null;
+
+                    return pcmBase64ToWavBlob(base64Audio, 24000);
+                } catch (_err) {
+                    return null;
+                }
+            }
+
+            // Produce a shared WAV Blob (cached per text/lang/gender/rate/pitch/volume) so Oku and Sesi İndir match
+            async function buildWavBlob(text, lang, gender, rate, pitch, volume) {
+                const cacheKey = `${lang}::${gender}::${rate.toFixed(2)}::${pitch.toFixed(2)}::${volume.toFixed(2)}::${text}`;
+                if (wavCache.has(cacheKey)) {
+                    return wavCache.get(cacheKey);
+                }
+
+                const aiBlob = await tryGeminiTts(text, lang, gender);
+                const resolvedBlob = aiBlob || synthesizeLocalWavBlob(text, lang, gender, rate, pitch, volume);
+                wavCache.set(cacheKey, resolvedBlob);
+                return resolvedBlob;
+            }
+
+            // Clean up active HTMLAudio element and object URL
+            function cleanupAudioElement() {
+                if (activeAudio) {
+                    try {
+                        activeAudio.pause();
+                        activeAudio.src = '';
+                    } catch (_err) {
+                        // Ignore cleanup errors
+                    }
+                    activeAudio = null;
+                }
+                if (activeAudioUrl) {
+                    try {
+                        URL.revokeObjectURL(activeAudioUrl);
+                    } catch (_err) {
+                        // Ignore revoke errors
+                    }
+                    activeAudioUrl = null;
+                }
+            }
+
+            function clearSynthTimer() {
+                if (synthProgressTimer) {
+                    clearInterval(synthProgressTimer);
+                    synthProgressTimer = null;
+                }
+            }
+
+            // Stop all active playback cleanly
+            function stopAllPlayback() {
+                clearSynthTimer();
+                if (synth) {
+                    try {
+                        synth.cancel();
+                    } catch (_err) {
+                        // Ignore synth cancel errors
+                    }
+                }
+                cleanupAudioElement();
+                speechBackend = 'none';
+                setStatus('idle');
+            }
+
+            // Pause or resume active playback
+            function togglePauseResume() {
+                if (currentEngineMode === 'speaking') {
+                    if (speechBackend === 'audio' && activeAudio) {
+                        activeAudio.pause();
+                        setStatus('paused');
+                    } else if (speechBackend === 'speech' && synth) {
+                        try {
+                            synth.pause();
+                        } catch (_err) {
+                            // Some browsers do not support synth.pause()
+                        }
+                        setStatus('paused');
+                    }
+                } else if (currentEngineMode === 'paused') {
+                    if (speechBackend === 'audio' && activeAudio) {
+                        activeAudio.play().catch(() => {
+                            setStatus('idle');
+                        });
+                        setStatus('speaking');
+                    } else if (speechBackend === 'speech' && synth) {
+                        try {
+                            synth.resume();
+                        } catch (_err) {
+                            // Ignore resume errors
+                        }
+                        setStatus('speaking');
+                    }
+                }
+            }
+
+            // Play HTMLAudioElement from a WAV Blob
+            async function playWavBlob(blob, text, lang, gender) {
+                cleanupAudioElement();
+                speechBackend = 'audio';
+                activeAudioUrl = URL.createObjectURL(blob);
+                const audio = new Audio(activeAudioUrl);
+                activeAudio = audio;
+                audio.volume = parseFloat(volumeSlider.value);
+
+                audio.onplay = () => {
+                    setStatus('speaking');
+                    addHistoryItem(text, lang, gender);
+                };
+
+                audio.ontimeupdate = () => {
+                    if (!audio.duration || Number.isNaN(audio.duration)) return;
+                    updateLiveTracker(text, audio.currentTime / audio.duration);
+                };
+
+                audio.onended = () => {
+                    updateLiveTracker(text, 1);
+                    cleanupAudioElement();
+                    speechBackend = 'none';
+                    setStatus('idle');
+                };
+
+                audio.onerror = () => {
+                    cleanupAudioElement();
+                    speechBackend = 'none';
+                    setStatus('idle');
+                    showToast('Ses dosyası oynatılamadı.', 'error');
+                };
+
+                await audio.play();
+            }
+
+            // Speak using Web Speech API with progress fallback
+            function speakWithWebSpeech(text, lang, gender, rate, pitch, volume) {
+                if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+                    return false;
+                }
+
+                try {
+                    synth.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    const langMeta = LANGUAGES[lang] || LANGUAGES.tr;
+                    utterance.lang = langMeta.code;
+                    utterance.rate = Math.max(0.5, Math.min(2.0, rate));
+                    utterance.pitch = Math.max(0.5, Math.min(2.0, pitch));
+                    utterance.volume = Math.max(0, Math.min(1, volume));
+
+                    const voice = resolveSpeechVoice();
+                    if (voice) {
+                        utterance.voice = voice;
+                    }
+
+                    speechBackend = 'speech';
+                    const startTime = Date.now();
+                    const estDurationMs = Math.max(1500, (text.length / (11 * utterance.rate)) * 1000);
+                    let recordedHistory = false;
+
+                    clearSynthTimer();
+                    synthProgressTimer = setInterval(() => {
+                        if (currentEngineMode === 'speaking') {
+                            const elapsed = Date.now() - startTime;
+                            updateLiveTracker(text, Math.min(0.95, elapsed / estDurationMs));
+                        }
+                    }, 150);
+
+                    utterance.onstart = () => {
+                        setStatus('speaking');
+                        if (!recordedHistory) {
+                            recordedHistory = true;
+                            addHistoryItem(text, lang, gender);
+                        }
+                    };
+
+                    utterance.onboundary = (event) => {
+                        if (typeof event.charIndex === 'number' && text.length > 0) {
+                            const ratio = event.charIndex / text.length;
+                            const wordSlice = text.slice(event.charIndex).trim().split(/\s+/)[0] || '';
+                            updateLiveTracker(text, ratio, wordSlice);
+                        }
+                    };
+
+                    utterance.onend = () => {
+                        clearSynthTimer();
+                        updateLiveTracker(text, 1);
+                        speechBackend = 'none';
+                        setStatus('idle');
+                    };
+
+                    utterance.onerror = () => {
+                        clearSynthTimer();
+                        speechBackend = 'none';
+                        setStatus('idle');
+                    };
+
+                    synth.speak(utterance);
+                    setStatus('speaking');
+                    if (!recordedHistory) {
+                        recordedHistory = true;
+                        addHistoryItem(text, lang, gender);
+                    }
+                    return true;
+                } catch (_err) {
+                    clearSynthTimer();
+                    speechBackend = 'none';
+                    return false;
+                }
+            }
+
+            // Main async Speak handler: uses shared WAV output (Gemini TTS -> local WAV) with Web Speech fallback
+            async function handleSpeak() {
+                if (isBusy) return;
+                const text = textInput.value.trim();
+                if (!text) {
+                    showToast('Lütfen seslendirilecek metni girin.', 'warning');
+                    textInput.focus();
+                    return;
+                }
+
+                isBusy = true;
+                const lang = currentLang;
+                const gender = currentGender;
+                const rate = parseFloat(rateSlider.value);
+                const pitch = parseFloat(pitchSlider.value);
+                const volume = parseFloat(volumeSlider.value);
+
+                try {
+                    stopAllPlayback();
+                    setStatus('loading');
+                    updateLiveTracker(text, 0);
+
+                    // Use the exact same WAV output builder used by Sesi İndir when AI or local WAV is available
+                    const aiBlob = await tryGeminiTts(text, lang, gender);
+                    if (aiBlob) {
+                        const cacheKey = `${lang}::${gender}::${rate.toFixed(2)}::${pitch.toFixed(2)}::${volume.toFixed(2)}::${text}`;
+                        wavCache.set(cacheKey, aiBlob);
+                        await playWavBlob(aiBlob, text, lang, gender);
+                        return;
+                    }
+
+                    // Fallback to browser Web Speech API when no Gemini API key is configured
+                    const startedSpeech = speakWithWebSpeech(text, lang, gender, rate, pitch, volume);
+                    if (startedSpeech) {
+                        return;
+                    }
+
+                    // Final fallback to shared local WAV audio playback
+                    const sharedWavBlob = await buildWavBlob(text, lang, gender, rate, pitch, volume);
+                    await playWavBlob(sharedWavBlob, text, lang, gender);
+                } catch (_err) {
+                    stopAllPlayback();
+                    showToast('Oynatma sırasında hata oluştu.', 'error');
+                } finally {
+                    isBusy = false;
+                }
+            }
+
+            // Main async Download handler: always produces a valid WAV file without crashing
+            async function handleDownload() {
+                if (isBusy) return;
+                const text = textInput.value.trim();
+                if (!text) {
+                    showToast('İndirilecek metni girin.', 'warning');
+                    textInput.focus();
+                    return;
+                }
+
+                isBusy = true;
+                const originalLabel = downloadBtnText.textContent;
+                downloadBtn.disabled = true;
+                downloadBtnText.textContent = '...';
+
+                try {
+                    const lang = currentLang;
+                    const gender = currentGender;
+                    const rate = parseFloat(rateSlider.value);
+                    const pitch = parseFloat(pitchSlider.value);
+                    const volume = parseFloat(volumeSlider.value);
+
+                    const wavBlob = await buildWavBlob(text, lang, gender, rate, pitch, volume);
+                    const url = URL.createObjectURL(wavBlob);
+                    const anchor = document.createElement('a');
+                    anchor.href = url;
+                    anchor.download = `EiyuruSpeak_${lang}_${gender}_${Date.now()}.wav`;
+                    document.body.appendChild(anchor);
+                    anchor.click();
+                    document.body.removeChild(anchor);
+                    setTimeout(() => URL.revokeObjectURL(url), 1200);
+
+                    addHistoryItem(text, lang, gender);
+                    showToast('WAV dosyası indirildi.', 'success');
+                } catch (_err) {
+                    showToast('WAV dosyası oluşturulurken hata oluştu.', 'error');
+                } finally {
+                    isBusy = false;
+                    downloadBtn.disabled = false;
+                    downloadBtnText.textContent = originalLabel;
+                }
+            }
+
+            // History rendering & persistence
+            function saveHistory() {
+                try {
+                    localStorage.setItem('eiyuruspeak_history_v2', JSON.stringify(historyItems));
+                } catch (_err) {
+                    // Ignore storage quota errors
+                }
+            }
+
+            function addHistoryItem(text, lang, gender) {
+                const now = new Date();
+                const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                historyItems = historyItems.filter((item) => !(item.text === text && item.lang === lang && item.gender === gender));
+                historyItems.unshift({ text, lang, gender, time });
+                if (historyItems.length > 20) {
+                    historyItems = historyItems.slice(0, 20);
+                }
+                saveHistory();
+                renderHistory();
+            }
+
+            function renderHistory() {
+                const ui = LANGUAGES[currentLang].ui;
+                historyCountBadge.textContent = String(historyItems.length);
+
+                if (historyItems.length === 0) {
+                    clearHistoryBtn.classList.add('hidden');
+                    historyList.innerHTML = '';
+                    historyList.appendChild(emptyHistoryState);
+                    emptyHistoryState.classList.remove('hidden');
+                    return;
+                }
+
+                clearHistoryBtn.classList.remove('hidden');
+                emptyHistoryState.classList.add('hidden');
+                historyList.innerHTML = '';
+
+                historyItems.forEach((item, index) => {
+                    const meta = LANGUAGES[item.lang] || LANGUAGES.tr;
+                    const genderLabelText = item.gender === 'male' ? meta.ui.male : meta.ui.female;
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-2xl bg-slate-950/75 border border-slate-800 hover:border-brand-500/50 flex flex-col gap-2 transition-colors';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                            <span class="font-semibold text-slate-200 truncate">${meta.flag} ${escapeHtml(meta.name)} &bull; ${escapeHtml(genderLabelText)}</span>
+                            <span class="shrink-0 font-mono">${escapeHtml(item.time)}</span>
+                        </div>
+                        <p class="text-xs text-slate-200 line-clamp-2" dir="${meta.dir}">${escapeHtml(item.text)}</p>
+                        <div class="flex items-center gap-2 pt-0.5">
+                            <button type="button" data-idx="${index}" class="hist-replay px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-brand-500/20 text-brand-300 hover:bg-brand-500/30 transition-colors">
+                                ${escapeHtml(ui.replay)}
+                            </button>
+                            <button type="button" data-idx="${index}" class="hist-load px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors">
+                                ${escapeHtml(ui.load)}
+                            </button>
+                            <button type="button" data-idx="${index}" class="hist-dl px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-pink-300 hover:bg-slate-700 transition-colors">
+                                ${escapeHtml(ui.dlItem)}
+                            </button>
+                        </div>
+                    `;
+                    historyList.appendChild(card);
+                });
+
+                historyList.querySelectorAll('.hist-replay').forEach((btn) => {
+                    btn.addEventListener('click', async () => {
+                        const item = historyItems[parseInt(btn.dataset.idx, 10)];
+                        if (!item) return;
+                        selectLanguage(item.lang);
+                        selectGender(item.gender);
+                        textInput.value = item.text;
+                        updateTextMeta();
+                        await handleSpeak();
+                    });
+                });
+
+                historyList.querySelectorAll('.hist-load').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const item = historyItems[parseInt(btn.dataset.idx, 10)];
+                        if (!item) return;
+                        selectLanguage(item.lang);
+                        selectGender(item.gender);
+                        textInput.value = item.text;
+                        updateTextMeta();
+                        showToast(LANGUAGES[currentLang].ui.load, 'info');
+                    });
+                });
+
+                historyList.querySelectorAll('.hist-dl').forEach((btn) => {
+                    btn.addEventListener('click', async () => {
+                        const item = historyItems[parseInt(btn.dataset.idx, 10)];
+                        if (!item || isBusy) return;
+                        isBusy = true;
+                        const prevText = btn.textContent;
+                        btn.disabled = true;
+                        btn.textContent = '...';
+                        try {
+                            const wavBlob = await buildWavBlob(
+                                item.text,
+                                item.lang,
+                                item.gender,
+                                parseFloat(rateSlider.value),
+                                parseFloat(pitchSlider.value),
+                                parseFloat(volumeSlider.value)
+                            );
+                            const url = URL.createObjectURL(wavBlob);
+                            const anchor = document.createElement('a');
+                            anchor.href = url;
+                            anchor.download = `EiyuruSpeak_${item.lang}_${item.gender}_${Date.now()}.wav`;
+                            document.body.appendChild(anchor);
+                            anchor.click();
+                            document.body.removeChild(anchor);
+                            setTimeout(() => URL.revokeObjectURL(url), 1200);
+                            showToast('WAV dosyası indirildi.', 'success');
+                        } catch (_err) {
+                            showToast('WAV indirilemedi.', 'error');
+                        } finally {
+                            isBusy = false;
+                            btn.disabled = false;
+                            btn.textContent = prevText;
+                        }
+                    });
+                });
+            }
+
+            // Event Listeners
+            themeToggle.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                const isDark = document.documentElement.classList.contains('dark');
+                document.body.className = isDark
+                    ? 'bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white antialiased'
+                    : 'bg-slate-100 text-slate-900 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white antialiased';
+            });
+
+            quickLangSelect.addEventListener('change', (e) => {
+                selectLanguage(e.target.value);
+            });
+
+            langCards.forEach((card) => {
+                card.addEventListener('click', () => {
+                    selectLanguage(card.dataset.lang);
+                });
+            });
+
+            sampleBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const langKey = btn.dataset.sample;
+                    if (!LANGUAGES[langKey]) return;
+                    selectLanguage(langKey);
+                    textInput.value = LANGUAGES[langKey].sample;
+                    updateTextMeta();
+                });
+            });
+
+            textInput.addEventListener('input', updateTextMeta);
+
+            copyTextBtn.addEventListener('click', () => {
+                if (!textInput.value.trim()) {
+                    showToast('Metin boş.', 'warning');
+                    return;
+                }
+                textInput.select();
+                try {
+                    document.execCommand('copy');
+                } catch (_err) {
+                    // Ignore execCommand errors
+                }
+                if (window.getSelection) {
+                    window.getSelection().removeAllRanges();
+                }
+                showToast(LANGUAGES[currentLang].ui.copy, 'success');
+            });
+
+            clearTextBtn.addEventListener('click', () => {
+                stopAllPlayback();
+                textInput.value = '';
+                liveTrackerBox.classList.add('hidden');
+                updateTextMeta();
+                textInput.focus();
+            });
+
+            genderBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    selectGender(btn.dataset.gender);
+                });
+            });
+
+            showAllVoicesToggle.addEventListener('change', populateVoices);
+
+            rateSlider.addEventListener('input', () => {
+                rateValue.textContent = `${parseFloat(rateSlider.value).toFixed(1)}x`;
+            });
+
+            pitchSlider.addEventListener('input', () => {
+                pitchValue.textContent = parseFloat(pitchSlider.value).toFixed(2);
+            });
+
+            volumeSlider.addEventListener('input', () => {
+                const vol = parseFloat(volumeSlider.value);
+                volumeValue.textContent = `${Math.round(vol * 100)}%`;
+                if (activeAudio) {
+                    activeAudio.volume = vol;
+                }
+            });
+
+            resetParamsBtn.addEventListener('click', () => {
+                rateSlider.value = '1.0';
+                pitchSlider.value = currentGender === 'male' ? '0.82' : '1.15';
+                volumeSlider.value = '1';
+                rateValue.textContent = '1.0x';
+                pitchValue.textContent = parseFloat(pitchSlider.value).toFixed(2);
+                volumeValue.textContent = '100%';
+                if (activeAudio) activeAudio.volume = 1;
+            });
+
+            clearHistoryBtn.addEventListener('click', () => {
+                historyItems = [];
+                saveHistory();
+                renderHistory();
+            });
+
+            playBtn.addEventListener('click', handleSpeak);
+            pauseBtn.addEventListener('click', togglePauseResume);
+            stopBtn.addEventListener('click', () => {
+                stopAllPlayback();
+                liveTrackerBox.classList.add('hidden');
+            });
+            downloadBtn.addEventListener('click', handleDownload);
+
+            if (synth && synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = populateVoices;
+            }
+
+            // Initialize app state
+            applyUiStrings();
+            selectGender('female');
+            populateVoices();
+            setStatus('idle');
+        });
+    </script>
+</body>
+</html>
